@@ -1,5 +1,5 @@
 /**
- * Cross-browser WebExtension API facade for Chrome MV3, Firefox MV3, and Safari Web Extension.
+ * Cross-browser WebExtension API facade for Chrome and Edge MV3, Firefox MV3, and Safari Web Extension.
  */
 
 import type { BrowserKind } from "./protocol.ts";
@@ -19,10 +19,11 @@ export function detectBrowserKind(): BrowserKind {
   return "chrome";
 }
 
+/** The browser name shown in Haul. Edge speaks the Chrome protocol but keeps its own name. */
 export function browserDisplayName(kind: BrowserKind): string {
   switch (kind) {
     case "chrome":
-      return "Chrome";
+      return typeof navigator !== "undefined" && navigator.userAgent.includes("Edg/") ? "Edge" : "Chrome";
     case "firefox":
       return "Firefox";
     case "safari":

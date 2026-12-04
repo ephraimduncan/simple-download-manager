@@ -14,6 +14,11 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, "dist");
 
+// Public key that fixes the Chrome and Edge extension ID at bcbahoblgdghhnkloclmlbgfgbjkjkca, so the
+// native messaging host manifest can name it in allowed_origins.
+const CHROME_PUBLIC_KEY =
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjErsMxVZMtiXOVGuGOq2EKYFZdZRhTrktmszsezvZq4qlL3kVTbM1PDJJoKREeNyQTj74ORpXK3JO5Cg9GDfQJMUNmT+dgEgX8CgMCOZ/tualGVmfik5szRJHzhCga38x1x8osSGdi0wYLygUM5AlnJFHgNWNNFEZSnLLRoxK0rWZdiSdA8/dugEggwOrcVmi5EuIBtYqi2RjWKgpDWyKuZ7lY7mQeB2gogw7NlpRWNG5v9srCdGdIv/ZJuRAm/Lvw8dYapHg5CkUthKbIagW+1Q3pY14jDtsOrCFlT4aiRQO2lzfj1i7zl/ztRdRE33qtAbhOZUjbUxpIBZCFj5/QIDAQAB";
+
 const BASE_MANIFEST = {
   manifest_version: 3,
   name: "Haul",
@@ -47,13 +52,16 @@ const BASE_MANIFEST = {
 function makeManifest(target) {
   const m = structuredClone(BASE_MANIFEST);
   if (target === "chrome") {
+    m.key = CHROME_PUBLIC_KEY;
     m.background = { service_worker: "background.js", type: "module" };
   } else if (target === "firefox") {
     m.background = { scripts: ["background.js"], type: "module" };
     m.browser_specific_settings = {
       gecko: {
         id: "haul@haul.app",
-        strict_min_version: "121.0",
+        strict_min_version: "142.0",
+        // Page links and cookies go only to the Haul app on this Mac, never to a server.
+        data_collection_permissions: { required: ["none"] },
       },
     };
   } else if (target === "safari") {
@@ -63,7 +71,6 @@ function makeManifest(target) {
   return m;
 }
 
-// Generate crisp PNG icons (Haul evergreen rounded square with white download tray glyph) using minimal PNG encoder.
 function crc32(buf) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
@@ -103,38 +110,54 @@ function encodePng(w, h, rgba) {
   ]);
 }
 
+/** The toolbar icon: a white arrow dropping into a tray on a clay rounded square, 4x4 supersampled. */
 function renderIconPng(size) {
   const rgba = Buffer.alloc(size * size * 4);
-  const s = size;
-  for (let y = 0; y < s; y++) {
-    for (let x = 0; x < s; x++) {
-      const nx = (x + 0.5) / s;
-      const ny = (y + 0.5) / s;
-      // Draw minimalist Haul download arrow + tray in #131715
-      const inStem = Math.abs(nx - 0.5) < 0.065 && ny >= 0.14 && ny <= 0.62;
-      const dyArrow = ny - 0.45;
-      const inChevron =
-        dyArrow >= 0 &&
-        dyArrow <= 0.22 &&
-        Math.abs(Math.abs(nx - 0.5) - (0.22 - dyArrow)) < 0.075;
-      const inTrayBottom = ny >= 0.78 && ny <= 0.88 && nx >= 0.14 && nx <= 0.86;
-      const inTrayLeft = nx >= 0.14 && nx <= 0.24 && ny >= 0.60 && ny <= 0.88;
-      const inTrayRight = nx >= 0.76 && nx <= 0.86 && ny >= 0.60 && ny <= 0.88;
-      const on = inStem || inChevron || inTrayBottom || inTrayLeft || inTrayRight;
-      const idx = (y * s + x) * 4;
-      if (on) {
-        rgba[idx] = 0x13;
-        rgba[idx + 1] = 0x17;
-        rgba[idx + 2] = 0x15;
-        rgba[idx + 3] = 0xff;
+  const inSquare = (x, y) => {
+    const r = 0.22;
+    const lo = 0.04;
+    const hi = 0.96;
+    const cx = Math.min(Math.max(x, lo + r), hi - r);
+    const cy = Math.min(Math.max(y, lo + r), hi - r);
+    return x >= lo && x <= hi && y >= lo && y <= hi && (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+  };
+  const inGlyph = (x, y) => {
+    const stem = Math.abs(x - 0.5) < 0.055 && y >= 0.2 && y <= 0.6;
+    const dy = y - 0.42;
+    const chevron = dy >= 0 && dy <= 0.2 && Math.abs(Math.abs(x - 0.5) - (0.2 - dy)) < 0.06;
+    const trayBottom = y >= 0.71 && y <= 0.79 && x >= 0.24 && x <= 0.76;
+    const trayLeft = x >= 0.24 && x <= 0.32 && y >= 0.57 && y <= 0.79;
+    const trayRight = x >= 0.68 && x <= 0.76 && y >= 0.57 && y <= 0.79;
+    return stem || chevron || trayBottom || trayLeft || trayRight;
+  };
+  const clay = [0xa4, 0x4c, 0x26];
+  const n = 4;
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      let square = 0;
+      let glyph = 0;
+      for (let sy = 0; sy < n; sy++) {
+        for (let sx = 0; sx < n; sx++) {
+          const x = (px + (sx + 0.5) / n) / size;
+          const y = (py + (sy + 0.5) / n) / size;
+          if (inSquare(x, y)) {
+            square++;
+            if (inGlyph(x, y)) glyph++;
+          }
+        }
       }
+      const idx = (py * size + px) * 4;
+      if (square === 0) continue;
+      const w = glyph / square;
+      for (let c = 0; c < 3; c++) rgba[idx + c] = Math.round(clay[c] * (1 - w) + 255 * w);
+      rgba[idx + 3] = Math.round((255 * square) / (n * n));
     }
   }
-  return encodePng(s, s, rgba);
+  return encodePng(size, size, rgba);
 }
 
-function bundleEntry(entry, outfile) {
-  execFileSync("bun", ["build", entry, "--outfile", outfile, "--target", "browser", "--format", "esm"], {
+function bundleEntry(entry, outfile, format = "esm") {
+  execFileSync("bun", ["build", entry, "--outfile", outfile, "--target", "browser", "--format", format], {
     stdio: "inherit",
   });
 }
@@ -147,7 +170,8 @@ function buildTarget(target) {
   fs.mkdirSync(path.join(resRoot, "icons"), { recursive: true });
 
   bundleEntry(path.join(ROOT, "src/background.ts"), path.join(resRoot, "background.js"));
-  bundleEntry(path.join(ROOT, "src/content.ts"), path.join(resRoot, "content.js"));
+  // Browsers run content scripts as classic scripts, where an ES module export is a syntax error.
+  bundleEntry(path.join(ROOT, "src/content.ts"), path.join(resRoot, "content.js"), "iife");
   bundleEntry(path.join(ROOT, "src/popup/popup.ts"), path.join(resRoot, "popup/popup.js"));
 
   fs.copyFileSync(path.join(ROOT, "src/popup/popup.html"), path.join(resRoot, "popup/popup.html"));

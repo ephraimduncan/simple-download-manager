@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 import {
   classifyFile,
@@ -144,4 +145,10 @@ test("build produces valid Chrome MV3, Firefox MV3, and Safari Web Extension out
   assert.equal(safariManifest.manifest_version, 3);
   assert.ok(fs.existsSync(path.join(ROOT, "dist/safari/SafariWebExtensionHandler.swift")));
   assert.ok(fs.existsSync(path.join(ROOT, "dist/safari/Info.plist")));
+
+  // Content scripts load as classic scripts in every browser, so the bundle must parse as one.
+  for (const dir of ["chrome", "firefox", "safari/Resources"]) {
+    const code = fs.readFileSync(path.join(ROOT, `dist/${dir}/content.js`), "utf8");
+    assert.doesNotThrow(() => new vm.Script(code), `dist/${dir}/content.js is not a classic script`);
+  }
 });
