@@ -2,13 +2,14 @@
  * Haul content script:
  * 1. Scans the current page for downloadable links, videos, audio, and embedded media sources,
  *    reporting them to the background script so the toolbar badge & popup list stay current.
- * 2. Injects a frosted "Download | 1080p ▾" overlay pill in the top-right corner of <video>
- *    players (isolated inside Shadow DOM, styled directly from Paper artboard 07_browser_extension).
+ * 2. Injects a "Download | quality" pill in the top-right corner of <video> players, isolated
+ *    inside a Shadow DOM.
  */
 
 import { ext } from "./shared/browser.ts";
 import { classifyFile, filenameFromUrl, isDownloadableUrl } from "./shared/classifier.ts";
 import type { DetectedFile } from "./shared/protocol.ts";
+import { svgElement } from "./shared/svg.ts";
 
 interface VideoQualityOption {
   label: string;
@@ -29,7 +30,7 @@ function inferQualityLabel(video: HTMLVideoElement, url: string, idx: number): s
   if (video.videoHeight >= 1000) return "1080p";
   if (video.videoHeight >= 700) return "720p";
   if (video.videoHeight >= 400) return "480p";
-  return idx === 0 ? "1080p" : `Stream ${idx + 1}`;
+  return idx === 0 ? "Default" : `Stream ${idx + 1}`;
 }
 
 function collectVideoSources(video: HTMLVideoElement): VideoQualityOption[] {
@@ -61,7 +62,7 @@ function collectVideoSources(video: HTMLVideoElement): VideoQualityOption[] {
   return out;
 }
 
-export function scanPageFiles(): DetectedFile[] {
+function scanPageFiles(): DetectedFile[] {
   const byUrl = new Map<string, DetectedFile>();
 
   const add = (
@@ -116,8 +117,9 @@ export function scanPageFiles(): DetectedFile[] {
   }
 
   // Scan <a> links with downloadable extensions, download attribute, or magnet links.
-  for (const a of Array.from(document.querySelectorAll("a[href]"))) {
-    const href = a.getAttribute("href");
+  for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))) {
+    // The resolved URL, so relative links such as "/files/report.pdf" are classified too.
+    const href = a.href;
     if (!href) continue;
     const dlAttr = a.getAttribute("download");
     if (dlAttr !== null || isDownloadableUrl(href)) {
@@ -189,7 +191,9 @@ function attachVideoOverlay(video: HTMLVideoElement): void {
 
   const dlBtn = document.createElement("button");
   dlBtn.className = "dl-btn";
-  dlBtn.innerHTML = `${DOWNLOAD_ICON_SVG}<span>Download</span>`;
+  const dlLabel = document.createElement("span");
+  dlLabel.textContent = "Download";
+  dlBtn.append(svgElement(DOWNLOAD_ICON_SVG), dlLabel);
 
   const qualBtn = document.createElement("button");
   qualBtn.className = "qual";
@@ -201,8 +205,10 @@ function attachVideoOverlay(video: HTMLVideoElement): void {
     const opts = collectVideoSources(video);
     const list = opts.length > 0 ? opts : sources;
     const current = list[selectedIdx] ?? list[0];
-    qualBtn.innerHTML = `<span>${current?.label ?? "1080p"}</span>${CHEVRON_SVG}`;
-    menu.innerHTML = "";
+    const qualLabel = document.createElement("span");
+    qualLabel.textContent = current?.label ?? "Default";
+    qualBtn.replaceChildren(qualLabel, svgElement(CHEVRON_SVG));
+    menu.replaceChildren();
     list.forEach((opt, i) => {
       const b = document.createElement("button");
       b.className = `opt${i === selectedIdx ? " active" : ""}`;
@@ -223,12 +229,13 @@ function attachVideoOverlay(video: HTMLVideoElement): void {
     const list = collectVideoSources(video);
     const chosen = list[selectedIdx] ?? list[0];
     const url = chosen?.url ?? location.href;
+    const base = filenameFromUrl(url);
     ext?.runtime?.sendMessage({
       kind: "download_items",
       items: [
         {
           url,
-          filename: `${document.title || "video"}.mp4`,
+          filename: base.includes(".") ? base : `${document.title || "video"}.mp4`,
           mimeType: chosen?.mimeType ?? "video/mp4",
         },
       ],

@@ -8,7 +8,7 @@ The app is named Haul. It is written in Rust with the [Rune](https://github.com/
 
 - macOS
 - A current stable Rust toolchain
-- Node.js 22 or later, for the browser extension
+- Node.js 22 or later and Bun, for the browser extension
 
 ## Run the app
 
@@ -20,10 +20,13 @@ cargo run -p haul-app
 
 ```sh
 cd extension
-node build.mjs
+bun install
+bun run package
 ```
 
-The build writes the Chrome, Firefox and Safari extensions to `extension/dist/`.
+The package step builds the extensions in `extension/dist/`, and web-ext writes `haul-chrome-<version>.zip` (for Chrome and Edge) and `haul-firefox-<version>.zip` to `extension/dist/artifacts/`. The Safari build in `extension/dist/safari/` needs an Xcode app that contains it.
+
+To open a browser with the extension loaded, use `bun run start:chrome`, `bun run start:edge` or `bun run start:firefox`.
 
 ## Project layout
 

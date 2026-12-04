@@ -1,5 +1,5 @@
-//! Generates and installs macOS NativeMessagingHosts JSON manifests for Chrome/Chromium browsers
-//! and Firefox pointing at `haul-native-host`.
+//! Generates and installs macOS NativeMessagingHosts JSON manifests for Chromium browsers
+//! (Chrome, Edge, Chromium, Brave, Arc) and Firefox pointing at `haul-native-host`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,6 +10,8 @@ use haul_core::protocol::NATIVE_HOST_NAME;
 use serde_json::json;
 
 pub const DEFAULT_FIREFOX_EXT_ID: &str = "haul@haul.app";
+/// The Chrome and Edge extension ID, fixed by the `key` in the extension's Chrome manifest.
+pub const DEFAULT_CHROME_EXT_ID: &str = "bcbahoblgdghhnkloclmlbgfgbjkjkca";
 
 pub fn chrome_manifest_json(host_binary: &Path, allowed_origins: &[String]) -> serde_json::Value {
     json!({
@@ -35,15 +37,14 @@ pub fn install_macos_manifests(host_binary: &Path, chrome_ext_id: Option<&str>) 
     let base = BaseDirs::new().context("resolve home directory")?;
     let app_support = base.home_dir().join("Library/Application Support");
 
-    let origins = match chrome_ext_id {
-        Some(id) => vec![format!("chrome-extension://{id}/")],
-        None => vec!["chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/".into()],
-    };
+    let id = chrome_ext_id.unwrap_or(DEFAULT_CHROME_EXT_ID);
+    let origins = vec![format!("chrome-extension://{id}/")];
     let chrome_payload = serde_json::to_vec_pretty(&chrome_manifest_json(host_binary, &origins))?;
     let firefox_payload = serde_json::to_vec_pretty(&firefox_manifest_json(host_binary))?;
 
-    let targets: [(&str, &[u8]); 5] = [
+    let targets: [(&str, &[u8]); 6] = [
         ("Google/Chrome/NativeMessagingHosts", &chrome_payload),
+        ("Microsoft Edge/NativeMessagingHosts", &chrome_payload),
         ("Chromium/NativeMessagingHosts", &chrome_payload),
         ("BraveSoftware/Brave-Browser/NativeMessagingHosts", &chrome_payload),
         ("Arc/User Data/NativeMessagingHosts", &chrome_payload),

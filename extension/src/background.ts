@@ -4,7 +4,7 @@
  * Responsibilities:
  * - Maintains the explicit native-messaging handshake state machine to com.haul.downloader
  * - Intercepts browser downloads (downloads.onCreated) and routes them to Haul with cookies + referrer
- * - Tracks detected downloadable & media files per tab and updates the evergreen badge count
+ * - Tracks detected downloadable & media files per tab and updates the badge count
  * - Serves popup requests (list files, start selected downloads, open settings, toggle capture)
  */
 
@@ -196,7 +196,7 @@ function updateBadge(tabId: number): void {
   const text = count > 0 ? String(count) : "";
   try {
     ext.action.setBadgeText({ tabId, text });
-    ext.action.setBadgeBackgroundColor({ tabId, color: "#1D6B4C" });
+    ext.action.setBadgeBackgroundColor({ tabId, color: "#A44C26" });
     ext.action.setBadgeTextColor?.({ tabId, color: "#FFFFFF" });
   } catch {
     // Tab may have closed.
