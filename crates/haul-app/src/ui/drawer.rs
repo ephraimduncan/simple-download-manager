@@ -20,9 +20,7 @@ use crate::ui::widgets::{
     secondary_btn, select_chip, toggle_switch,
 };
 
-pub const DRAWER_W: f32 = 320.0;
-
-pub fn drawer_view(s: &HaulState, dl: &Download, p: Palette) -> El {
+pub fn drawer_view(s: &HaulState, dl: &Download, width: f32, p: Palette) -> El {
     let content = if matches!(dl.state, DownloadState::Finished) {
         finished_body(s, dl, p)
     } else {
@@ -31,7 +29,7 @@ pub fn drawer_view(s: &HaulState, dl: &Download, p: Palette) -> El {
 
     col()
         .key("drawer")
-        .w(DRAWER_W)
+        .w(width)
         .h_full()
         .fill(p.bg)
         .border_sides([0.0, 0.0, 0.0, 0.5], p.line)
