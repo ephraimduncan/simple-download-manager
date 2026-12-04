@@ -13,8 +13,12 @@ use crate::icons::{
 };
 use crate::theme::{Palette, ty};
 use crate::ui::widgets::{divider, icon_btn};
+use crate::ui::{SIDEBAR_INSET, WINDOW_RADIUS};
 
-pub fn sidebar_view(s: &HaulState, p: Palette) -> El {
+/// Concentric with the window corner, which sits `SIDEBAR_INSET` outside the sidebar's.
+const RADIUS: f32 = WINDOW_RADIUS - SIDEBAR_INSET;
+
+pub fn sidebar_view(s: &HaulState, width: f32, p: Palette) -> El {
     let top_bar = row()
         .key("sidebar/top")
         .w_full()
@@ -100,11 +104,11 @@ pub fn sidebar_view(s: &HaulState, p: Palette) -> El {
 
     let panel = col()
         .key("sidebar")
-        .w(220.0)
+        .w(width)
         .h_full()
-        .radius(18.0)
+        .radius(RADIUS)
         .continuous_corners()
-        .clip_rounded(18.0)
+        .clip_rounded(RADIUS)
         .fill(p.side)
         .border(0.5, p.panel_ring)
         .child(top_bar)

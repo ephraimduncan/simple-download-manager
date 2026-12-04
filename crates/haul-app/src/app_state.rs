@@ -85,6 +85,9 @@ pub struct HaulState {
     pub appearance: ColorScheme,
     pub sidebar_open: bool,
     pub drawer_open: bool,
+    /// Widths the user dragged the sidebar and the details panel to.
+    pub sidebar_w: f32,
+    pub drawer_w: f32,
     pub filter: SidebarFilter,
     pub sort_col: SortColumn,
     pub sort_desc: bool,
@@ -145,6 +148,8 @@ impl HaulState {
             appearance: ColorScheme::System,
             sidebar_open: true,
             drawer_open: true,
+            sidebar_w: crate::ui::SIDEBAR_W.default,
+            drawer_w: crate::ui::DRAWER_W.default,
             filter: SidebarFilter::All,
             sort_col: SortColumn::Added,
             sort_desc: true,

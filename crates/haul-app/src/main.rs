@@ -680,4 +680,31 @@ mod tests {
         assert_eq!(group_digits(1_284), "1,284");
         assert_eq!(group_digits(1_000_000), "1,000,000");
     }
+
+    #[test]
+    fn dragging_panel_edges_resizes_them_within_limits() {
+        let mut s = paper_demo_state(false);
+        s.drawer_open = true;
+        let mut rt = Runtime::new(s, main_view, (1440.0, 900.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+
+        let drag = |rt: &mut Runtime<HaulState>, key: &str, dx: f32| {
+            let (x, y) = rt.find(key).expect("resize handle");
+            rt.pointer_down(x, y);
+            rt.pointer_move(x + dx / 2.0, y);
+            rt.pointer_move(x + dx, y);
+            rt.pointer_up(x + dx, y);
+            rt.frame(0.0);
+        };
+
+        drag(&mut rt, "shell/sidebar-resize", 60.0);
+        assert_eq!(rt.state.sidebar_w, 280.0);
+        drag(&mut rt, "shell/sidebar-resize", 400.0);
+        assert_eq!(rt.state.sidebar_w, crate::ui::SIDEBAR_W.max);
+
+        drag(&mut rt, "drawer/resize", -80.0);
+        assert_eq!(rt.state.drawer_w, 400.0);
+        drag(&mut rt, "drawer/resize", 400.0);
+        assert_eq!(rt.state.drawer_w, crate::ui::DRAWER_W.min);
+    }
 }
