@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Haul</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <h1 id="title" class="title">No files on this page</h1>
+        <button
+          id="settings-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Extension settings"
+          aria-expanded="false"
+          aria-controls="settings-drawer"
+        ></button>
+      </header>
+
+      <section id="settings-drawer" class="settings-drawer" hidden>
+        <label class="toggle-row">
+          <span>Send browser downloads to Haul</span>
+          <input id="opt-catch" class="switch-input" type="checkbox" role="switch" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Show a Download button on videos</span>
+          <input id="opt-video" class="switch-input" type="checkbox" role="switch" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <div class="settings-footer">
+          <span id="host-status" class="host-status" role="status">Connecting to Haul…</span>
+          <button id="open-app-settings" class="link-btn" type="button">Open Haul Settings</button>
+        </div>
+      </section>
+
+      <div class="tabs-wrap">
+        <div class="segmented" role="group" aria-label="Filter files">
+          <button class="tab active" type="button" data-tab="all" aria-pressed="true">All</button>
+          <button class="tab" type="button" data-tab="video" aria-pressed="false">Video</button>
+          <button class="tab" type="button" data-tab="documents" aria-pressed="false">Documents</button>
+          <button class="tab" type="button" data-tab="archives" aria-pressed="false">Archives</button>
+        </div>
+      </div>
+
+      <div id="file-list" class="file-list" role="list" aria-label="Files on this page"></div>
+
+      <footer class="footer">
+        <div id="summary" class="summary" aria-live="polite">No files selected</div>
+        <button id="download-btn" class="primary-btn" type="button" disabled>Download</button>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

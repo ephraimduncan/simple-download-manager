@@ -1,57 +1,42 @@
-# Mac Download Manager
+# Simple Download Manager
 
-A macOS download manager with cross-browser extension support. The Mac app uses aria2c for downloads and communicates with browser extensions via native messaging.
+A download manager for macOS. It downloads HTTP files over many connections at the same time, and it downloads BitTorrent magnet links and `.torrent` files. A browser extension sends downloads from Chrome, Firefox and Safari to the app.
 
-## Prerequisites
+The app is named Haul. It is written in Rust with the [Rune](https://github.com/anomalyco/rune) UI framework.
 
-- macOS 14.0+
-- Node.js 22+
-- Xcode (Swift 6)
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+## Requirements
 
-## Project Structure
+- macOS
+- A current stable Rust toolchain
+- Node.js 22 or later, for the browser extension
 
-- `MacDownloadManager/` — macOS app (SwiftUI, GRDB, Sparkle)
-- `NativeMessagingHelper/` — native messaging host for Chrome/Firefox/Edge
-- `Extension/src/` — shared browser extension source
-- `SafariExtension/` — Safari Web Extension (embedded in the Mac app)
-- `scripts/build-extensions.js` — cross-browser build script
-- `Tests/` — Swift unit tests + JS build tests
+## Run the app
 
-## Building Browser Extensions
-
-```
-npm install
-npm run build
+```sh
+cargo run -p haul-app
 ```
 
-Outputs:
-- `dist/chrome.zip`
-- `dist/firefox.zip`
-- `dist/edge.zip`
+## Build the browser extension
 
-## Building the Mac App (includes Safari Extension)
-
-```
-xcodegen generate
-xcodebuild -scheme MacDownloadManager -configuration Release build
+```sh
+cd extension
+node build.mjs
 ```
 
-The Safari Web Extension is embedded in the Mac app and built as part of the Xcode scheme.
+The build writes the Chrome, Firefox and Safari extensions to `extension/dist/`.
 
-## Native Messaging
+## Project layout
 
-The Mac app installs native messaging host manifests for Chrome, Firefox, and Edge. The `NativeMessagingHelper` binary is bundled inside the app.
+- `crates/haul-core`: Data model, settings, download rules and state machines
+- `crates/haul-engine`: HTTP and BitTorrent downloads, storage and the IPC socket
+- `crates/haul-app`: The macOS app
+- `crates/haul-native-host`: Native messaging host for the browser extensions
+- `extension/`: Browser extension source for Chrome, Firefox and Safari
+- `scripts/snap-all.sh`: Renders screenshots of every screen
 
-## Testing
+## Tests
 
+```sh
+cargo test --workspace
+cd extension && node --test tests/*.test.mjs
 ```
-npm test                                     # 79 JS build tests
-xcodebuild test -scheme MacDownloadManager   # 109 Swift tests
-```
-
-## CI/CD
-
-GitHub Actions (`.github/workflows/build-extensions.yml`):
-- **Push to `main`**: builds all four extensions, uploads as artifacts
-- **Tag push (`v*`)**: builds all extensions and creates a GitHub Release with the zips
