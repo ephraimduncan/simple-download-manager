@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/haul-core",
+    "crates/haul-engine",
+    "crates/haul-native-host",
+    "crates/haul-app",
+]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6", default-features = true, features = ["native-file-dialog"] }
+rune-core = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+rune-mac = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+
+anyhow = "1"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+directories = "6"
+futures = "0.3"
+hex = "0.4"
+libc = "0.2"
+librqbit = { version = "9.1", default-features = false, features = ["rust-tls", "tracing-subscriber-utils"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "gzip", "brotli", "deflate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs", "process"] }
+tracing = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "49e88231aa09fdd9467d2febd2180b5c396ef8d6" }
