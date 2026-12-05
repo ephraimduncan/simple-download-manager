@@ -1,5 +1,5 @@
 /**
- * Haul browser extension popup controller.
+ * Simple Download Manager browser extension popup controller.
  */
 
 import { ext } from "../shared/browser.ts";
@@ -112,17 +112,17 @@ function emptyState(): HTMLElement {
   if (activeTab === "all") {
     const hint = document.createElement("div");
     hint.className = "empty-hint";
-    hint.textContent = "Haul lists the videos, documents and archives a page links to.";
+    hint.textContent = "The extension lists the videos, documents and archives a page links to.";
     empty.append(hint);
   }
   return empty;
 }
 
 const HOST_STATUS: Record<string, string> = {
-  connected: "Connected to Haul",
-  awaiting_ack: "Connecting to Haul…",
-  backoff: "Can't reach Haul. Retrying…",
-  rejected: "Update Haul or the extension to connect.",
+  connected: "Connected to Simple Download Manager",
+  awaiting_ack: "Connecting to Simple Download Manager…",
+  backoff: "Can't reach Simple Download Manager. Retrying…",
+  rejected: "Update the app or the extension to connect.",
 };
 
 function renderSummary(): void {
@@ -172,7 +172,7 @@ optVideo.addEventListener("change", () => {
 });
 
 openAppSettings.addEventListener("click", () => {
-  ext?.runtime?.sendMessage({ kind: "open_haul_settings" });
+  ext?.runtime?.sendMessage({ kind: "open_app_settings" });
   window.close();
 });
 
@@ -219,7 +219,7 @@ async function load(): Promise<void> {
         optVideo.checked = resp.settings.show_video_button;
       }
       const state = resp?.connected ? "connected" : (resp?.handshakeState ?? "");
-      hostStatus.textContent = HOST_STATUS[state] ?? "Haul isn't running. Open it to connect.";
+      hostStatus.textContent = HOST_STATUS[state] ?? "Simple Download Manager isn't running. Open it to connect.";
       render();
     },
   );

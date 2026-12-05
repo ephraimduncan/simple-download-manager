@@ -1,5 +1,5 @@
 /**
- * Haul content script:
+ * Simple Download Manager content script:
  * 1. Scans the current page for downloadable links, videos, audio, and embedded media sources,
  *    reporting them to the background script so the toolbar badge & popup list stay current.
  * 2. Injects a "Download | quality" pill in the top-right corner of <video> players, isolated
@@ -137,7 +137,7 @@ function attachVideoOverlay(video: HTMLVideoElement): void {
 
   const sources = collectVideoSources(video);
   const host = document.createElement("div");
-  host.dataset.haulVideoOverlay = "1";
+  host.dataset.sdmVideoOverlay = "1";
   host.style.position = "fixed";
   host.style.zIndex = "2147483640";
   host.style.pointerEvents = "auto";

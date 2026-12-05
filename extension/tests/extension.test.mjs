@@ -137,7 +137,7 @@ test("build produces valid Chrome MV3, Firefox MV3, and Safari Web Extension out
     fs.readFileSync(path.join(ROOT, "dist/firefox/manifest.json"), "utf8"),
   );
   assert.equal(ffManifest.manifest_version, 3);
-  assert.equal(ffManifest.browser_specific_settings.gecko.id, "haul@haul.app");
+  assert.equal(ffManifest.browser_specific_settings.gecko.id, "simple-download-manager@ephraimduncan");
 
   const safariManifest = JSON.parse(
     fs.readFileSync(path.join(ROOT, "dist/safari/Resources/manifest.json"), "utf8"),

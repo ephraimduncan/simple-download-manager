@@ -5,11 +5,11 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Haul for Safari</string>
+  <string>Simple Download Manager for Safari</string>
   <key>CFBundleExecutable</key>
   <string>$(EXECUTABLE_NAME)</string>
   <key>CFBundleIdentifier</key>
-  <string>com.haul.downloader.safari-extension</string>
+  <string>com.ephraimduncan.simpledownloadmanager.safari-extension</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>

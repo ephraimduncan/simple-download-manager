@@ -200,6 +200,7 @@ button {
   font-size: 11px;
   line-height: 14px;
   color: var(--color-h-muted);
+  text-wrap: balance;
 }
 
 .link-btn {

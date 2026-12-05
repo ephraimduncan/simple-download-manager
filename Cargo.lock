@@ -1850,76 +1850,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "haul-app"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "directories",
- "haul-core",
- "haul-engine",
- "rune",
- "rune-mac",
- "rune-notify",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "haul-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "rune-core",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "haul-engine"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bitvec",
- "bytes",
- "chrono",
- "directories",
- "futures",
- "haul-core",
- "hex",
- "libc",
- "librqbit",
- "reqwest 0.12.28",
- "rune-core",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "haul-native-host"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "directories",
- "haul-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5047,6 +4977,76 @@ dependencies = [
  "memmap2",
  "smithay-client-toolkit",
  "tiny-skia",
+]
+
+[[package]]
+name = "sdm-app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "directories",
+ "rune",
+ "rune-mac",
+ "rune-notify",
+ "sdm-core",
+ "sdm-engine",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "sdm-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rune-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "sdm-engine"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bitvec",
+ "bytes",
+ "chrono",
+ "directories",
+ "futures",
+ "hex",
+ "libc",
+ "librqbit",
+ "reqwest 0.12.28",
+ "rune-core",
+ "sdm-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "sdm-native-host"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "directories",
+ "sdm-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

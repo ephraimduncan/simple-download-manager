@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OUT_DIR="${1:-/tmp/haul-snaps}"
-BIN="${HAUL_BIN:-./target/debug/haul}"
+OUT_DIR="${1:-/tmp/sdm-snaps}"
+BIN="${SDM_BIN:-./target/debug/simple-download-manager}"
 
 mkdir -p "$OUT_DIR"
 
 if [[ ! -x "$BIN" ]]; then
-  cargo build -p haul-app
+  cargo build -p sdm-app
 fi
 
 snap() {
