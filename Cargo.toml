@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/haul-core",
-    "crates/haul-engine",
-    "crates/haul-native-host",
-    "crates/haul-app",
+    "crates/sdm-core",
+    "crates/sdm-engine",
+    "crates/sdm-native-host",
+    "crates/sdm-app",
 ]
 
 [workspace.package]

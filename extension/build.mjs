@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Single-codebase builder for Haul's browser extension:
+ * Single-codebase builder for the Simple Download Manager browser extension:
  * - dist/chrome/   (Chrome MV3 WebExtension)
  * - dist/firefox/  (Firefox MV3 WebExtension)
  * - dist/safari/   (Safari Web Extension resources + Swift native handler)
@@ -21,13 +21,13 @@ const CHROME_PUBLIC_KEY =
 
 const BASE_MANIFEST = {
   manifest_version: 3,
-  name: "Haul",
+  name: "Simple Download Manager",
   version: "0.1.0",
-  description: "Catch downloads, inspect page files, and send videos to Haul on macOS.",
+  description: "Send downloads, page files and videos to Simple Download Manager on your Mac.",
   permissions: ["downloads", "cookies", "nativeMessaging", "storage", "tabs", "activeTab", "webRequest"],
   host_permissions: ["<all_urls>"],
   action: {
-    default_title: "Haul",
+    default_title: "Simple Download Manager",
     default_popup: "popup/popup.html",
     default_icon: {
       "16": "icons/icon-16.png",
@@ -58,9 +58,9 @@ function makeManifest(target) {
     m.background = { scripts: ["background.js"], type: "module" };
     m.browser_specific_settings = {
       gecko: {
-        id: "haul@haul.app",
+        id: "simple-download-manager@ephraimduncan",
         strict_min_version: "142.0",
-        // Page links and cookies go only to the Haul app on this Mac, never to a server.
+        // Page links and cookies go only to the app on this Mac, never to a server.
         data_collection_permissions: { required: ["none"] },
       },
     };

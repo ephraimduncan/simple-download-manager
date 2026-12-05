@@ -1,12 +1,12 @@
 {
-  "name": "haul-browser-extension",
+  "name": "simple-download-manager-extension",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "lint": "node build.mjs && web-ext lint --source-dir dist/firefox",
-    "package": "node build.mjs && web-ext build --source-dir dist/chrome --artifacts-dir dist/artifacts --filename haul-chrome-{version}.zip --overwrite-dest && web-ext build --source-dir dist/firefox --artifacts-dir dist/artifacts --filename haul-firefox-{version}.zip --overwrite-dest",
+    "package": "node build.mjs && web-ext build --source-dir dist/chrome --artifacts-dir dist/artifacts --filename simple-download-manager-chrome-{version}.zip --overwrite-dest && web-ext build --source-dir dist/firefox --artifacts-dir dist/artifacts --filename simple-download-manager-firefox-{version}.zip --overwrite-dest",
     "start:chrome": "web-ext run --source-dir dist/chrome --target chromium",
     "start:edge": "web-ext run --source-dir dist/chrome --target chromium --chromium-binary '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'",
     "start:firefox": "web-ext run --source-dir dist/firefox --target firefox-desktop",
