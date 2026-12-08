@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "haul-browser-extension",
+      "name": "simple-download-manager-extension",
       "devDependencies": {
         "web-ext": "^10.9.0",
       },

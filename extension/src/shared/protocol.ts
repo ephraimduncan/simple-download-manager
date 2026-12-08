@@ -1,9 +1,9 @@
 /**
- * Shared native messaging protocol and types for Haul WebExtension
+ * Shared native messaging protocol and types for the Simple Download Manager WebExtension
  * (Chrome MV3, Firefox MV3, and Safari Web Extension).
  */
 
-export const NATIVE_HOST_NAME = "com.haul.downloader";
+export const NATIVE_HOST_NAME = "com.ephraimduncan.simpledownloadmanager";
 export const PROTOCOL_VERSION = 1;
 export const EXTENSION_VERSION = "0.1.0";
 

@@ -3,9 +3,9 @@ import SafariServices
 
 /// Safari Web Extension native messaging bridge.
 /// Forwards SFExtensionMessageKey JSON payloads from the WebExtension background page
-/// to the running Haul desktop app over its Unix domain socket (4-byte LE framing).
+/// to the running Simple Download Manager app over its Unix domain socket (4-byte LE framing).
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
-    private static let socketRelPath = "Library/Application Support/Haul/ipc.sock"
+    private static let socketRelPath = "Library/Application Support/Simple Download Manager/ipc.sock"
 
     func beginRequest(with context: NSExtensionContext) {
         let request = context.inputItems.first as? NSExtensionItem
@@ -18,13 +18,13 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             if let decoded = try JSONSerialization.jsonObject(with: responseData) as? [String: Any] {
                 reply = decoded
             } else {
-                reply = ["type": "error", "code": "invalid_json", "message": "Non-object response from Haul"]
+                reply = ["type": "error", "code": "invalid_json", "message": "Non-object response from Simple Download Manager"]
             }
         } catch {
             reply = [
                 "type": "error",
-                "code": "haul_unavailable",
-                "message": "Could not reach Haul desktop app: \(error.localizedDescription)"
+                "code": "app_unavailable",
+                "message": "Could not reach Simple Download Manager: \(error.localizedDescription)"
             ]
         }
 
@@ -47,7 +47,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         addr.sun_family = sa_family_t(AF_UNIX)
         let pathBytes = socketPath.utf8CString
         guard pathBytes.count <= MemoryLayout.size(ofValue: addr.sun_path) else {
-            throw NSError(domain: "com.haul.safari", code: 1, userInfo: [NSLocalizedDescriptionKey: "Socket path too long"])
+            throw NSError(domain: "com.ephraimduncan.simpledownloadmanager.safari", code: 1, userInfo: [NSLocalizedDescriptionKey: "Socket path too long"])
         }
         withUnsafeMutableBytes(of: &addr.sun_path) { buf in
             for (i, b) in pathBytes.enumerated() {
@@ -73,7 +73,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let header = try readExact(fd: fd, count: 4)
         let respLen = header.withUnsafeBytes { $0.load(as: UInt32.self).littleEndian }
         guard respLen > 0 && respLen <= 4 * 1024 * 1024 else {
-            throw NSError(domain: "com.haul.safari", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid response length"])
+            throw NSError(domain: "com.ephraimduncan.simpledownloadmanager.safari", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid response length"])
         }
         return try readExact(fd: fd, count: Int(respLen))
     }

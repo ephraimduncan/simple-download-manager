@@ -19,7 +19,7 @@ export function detectBrowserKind(): BrowserKind {
   return "chrome";
 }
 
-/** The browser name shown in Haul. Edge speaks the Chrome protocol but keeps its own name. */
+/** The browser name shown in the app. Edge speaks the Chrome protocol but keeps its own name. */
 export function browserDisplayName(kind: BrowserKind): string {
   switch (kind) {
     case "chrome":

@@ -1,9 +1,9 @@
 /**
- * Haul MV3 background service worker / event page.
+ * Simple Download Manager MV3 background service worker / event page.
  *
  * Responsibilities:
- * - Maintains the explicit native-messaging handshake state machine to com.haul.downloader
- * - Intercepts browser downloads (downloads.onCreated) and routes them to Haul with cookies + referrer
+ * - Maintains the explicit native-messaging handshake state machine to com.ephraimduncan.simpledownloadmanager
+ * - Intercepts browser downloads (downloads.onCreated) and routes them to the app with cookies + referrer
  * - Tracks detected downloadable & media files per tab and updates the badge count
  * - Serves popup requests (list files, start selected downloads, open settings, toggle capture)
  */
@@ -150,7 +150,7 @@ function runEffect(eff: HandshakeEffect): void {
     case "apply_settings": {
       settings = { ...eff.settings };
       if (ext?.storage?.local) {
-        ext.storage.local.set({ haulSettings: settings }).catch?.(() => {});
+        ext.storage.local.set({ extensionSettings: settings }).catch?.(() => {});
       }
       break;
     }
@@ -222,10 +222,10 @@ function mergeTabFiles(tabId: number, files: DetectedFile[]): void {
 
 // 1. Restore saved settings and initiate native handshake.
 if (ext?.storage?.local) {
-  Promise.resolve(ext.storage.local.get("haulSettings"))
-    .then((stored: { haulSettings?: ExtensionSettings } | undefined) => {
-      if (stored?.haulSettings) {
-        settings = { ...DEFAULT_EXTENSION_SETTINGS, ...stored.haulSettings };
+  Promise.resolve(ext.storage.local.get("extensionSettings"))
+    .then((stored: { extensionSettings?: ExtensionSettings } | undefined) => {
+      if (stored?.extensionSettings) {
+        settings = { ...DEFAULT_EXTENSION_SETTINGS, ...stored.extensionSettings };
       }
     })
     .catch(() => {});
@@ -386,12 +386,12 @@ if (ext?.runtime?.onMessage) {
 
       if (msg.kind === "update_settings" && msg.settings) {
         settings = { ...settings, ...msg.settings };
-        ext?.storage?.local?.set({ haulSettings: settings }).catch?.(() => {});
+        ext?.storage?.local?.set({ extensionSettings: settings }).catch?.(() => {});
         sendResponse({ ok: true, settings });
         return false;
       }
 
-      if (msg.kind === "open_haul_settings") {
+      if (msg.kind === "open_app_settings") {
         sendToHost({ type: "open_app", open_settings: true });
         sendResponse({ ok: true });
         return false;
